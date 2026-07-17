@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩸 Portal Dashboard - Smart Blood Bank</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <a href="index.html" class="logo" style="justify-content: center;">🩸 Smart<span>Blood</span></a>
+            
+            <ul class="sidebar-menu" id="sidebar-menu">
+                <!-- Populated dynamically by app.js -->
+            </ul>
+
+            <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn btn-secondary" onclick="logout()" style="width: 100%;">Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Workspace -->
+        <main class="main-content">
+            <header class="workspace-header">
+                <div>
+                    <h1>Portal Console</h1>
+                    <p style="color: var(--text-secondary); margin-top: 5px;">Welcome back, <span id="nav-user-name" style="color: white; font-weight: 600;">User</span></p>
+                </div>
+                <div class="user-badge">
+                    <div class="avatar" id="avatar-letter">U</div>
+                    <span id="nav-user-role" class="badge badge-completed">Role</span>
+                </div>
+            </header>
+
+            <!-- =========================================================
+                 DONOR WORKSPACES
+                 ========================================================= -->
+
+            <!-- Donor Dash Section -->
+            <section id="donor-dash" class="workspace-section d-none">
+                <div id="donor-dash-alert" class="alert-box"></div>
+                <div class="cards-grid">
+                    <div class="glass-card flex-space">
+                        <div>
+                            <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">My Blood Group</p>
+                            <h2 style="font-size:3rem; margin-top:10px; color:var(--primary);" id="dash-donor-blood">O+</h2>
+                        </div>
+                    </div>
+                    <div class="glass-card flex-space">
+                        <div>
+                            <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Total Completed Donations</p>
+                            <h2 style="font-size:3rem; margin-top:10px; color:var(--success);" id="dash-donor-count">0 times</h2>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem; margin-bottom:15px;">Active Availability</p>
+                        <div class="flex-space">
+                            <div>
+                                <span id="dash-donor-status" class="badge badge-completed">AVAILABLE</span>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;">Toggle availability to accept hospital requests.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="donor-availability-toggle" onchange="handleAvailabilityToggle(this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="padding:30px;">
+                    <h2>Donation Instructions</h2>
+                    <p class="mt-3" style="color: var(--text-secondary); line-height: 1.6;">To donate blood, visit a partner clinic or check-in request center. Once you complete your donation, log it using the <strong>"Register Donation"</strong> tab on the sidebar. Our system administrator will review the clinic logs and verify your donation to add the units to the active stock.</p>
+                </div>
+            </section>
+
+            <!-- Donor Profile Section -->
+            <section id="donor-profile" class="workspace-section d-none">
+                <div class="glass-panel" style="max-width: 600px; padding: 40px; margin: 0 auto;">
+                    <h2>Update Blood Details</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">Keep your age, last donation date, and health status up-to-date.</p>
+                    
+                    <div id="donor-profile-alert" class="alert-box"></div>
+
+                    <form onsubmit="submitDonorProfile(event)">
+                        <div class="form-group">
+                            <label for="prof-bloodGroup">Blood Group</label>
+                            <select id="prof-bloodGroup" class="form-control" required>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-age">Age</label>
+                            <input type="number" id="prof-age" class="form-control" min="18" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-gender">Gender</label>
+                            <select id="prof-gender" class="form-control" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-lastDate">Last Donation Date</label>
+                            <input type="date" id="prof-lastDate" class="form-control">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Donor Donate Form -->
+            <section id="donor-donate" class="workspace-section d-none">
+                <div class="glass-panel" style="max-width: 600px; padding: 40px; margin: 0 auto;">
+                    <h2>Register Completed Donation</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">Add units from your last clinic visit. Admin approval is required for validation.</p>
+                    
+                    <div id="donor-donate-alert" class="alert-box"></div>
+
+                    <form id="donation-form" onsubmit="submitDonation(event)">
+                        <div class="form-group">
+                            <label for="donate-units">Units Donated</label>
+                            <input type="number" id="donate-units" class="form-control" value="1" min="1" max="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donate-date">Donation Date</label>
+                            <input type="date" id="donate-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donate-clinic">Clinic / Blood Bank Name</label>
+                            <input type="text" id="donate-clinic" class="form-control" placeholder="e.g. Red Cross Clinic NYC" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Records</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Donor History Table -->
+            <section id="donor-history" class="workspace-section d-none">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>My Donation History</h2>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Volume</th>
+                                    <th>Clinic / Center</th>
+                                    <th>Verification Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donor-history-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 HOSPITAL WORKSPACES
+                 ========================================================= -->
+
+            <!-- Hospital Dash Section -->
+            <section id="hosp-dash" class="workspace-section d-none">
+                <div class="cards-grid">
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Total Requests Placed</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--info);" id="dash-hosp-total">0</h2>
+                    </div>
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Pending Approvals</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--warning);" id="dash-hosp-pending">0</h2>
+                    </div>
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Fulfilled Orders</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--success);" id="dash-hosp-completed">0</h2>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="padding:30px;">
+                    <h2>Quick Actions</h2>
+                    <div style="display:flex; gap:15px; margin-top:20px;">
+                        <button class="btn btn-primary" onclick="switchView('hosp-search')">Search Donors & Inventory</button>
+                        <button class="btn btn-secondary" onclick="switchView('hosp-request')">Request Blood Units</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hospital Search Donors -->
+            <section id="hosp-search" class="workspace-section d-none">
+                <div class="glass-panel mb-3" style="padding: 30px;">
+                    <h2>Search Blood Donors</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">Locate active donors who are currently available in specific cities.</p>
+
+                    <form onsubmit="handleSearchDonors(event)" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; align-items: end;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="search-bloodGroup">Required Blood Group</label>
+                            <select id="search-bloodGroup" class="form-control" required>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="search-location">City / Location (Optional)</label>
+                            <input type="text" id="search-location" class="form-control" placeholder="e.g. New York">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="height: 48px;">Search Donors</button>
+                    </form>
+                </div>
+
+                <h2>Matches Found</h2>
+                <div class="stats-grid" id="search-results" style="margin-top: 15px;">
+                    <div class="glass-card text-center" style="grid-column: 1/-1;">Run a search query to view matching donor records.</div>
+                </div>
+            </section>
+
+            <!-- Hospital Request Blood -->
+            <section id="hosp-request" class="workspace-section d-none">
+                <div class="glass-panel" style="max-width: 600px; padding: 40px; margin: 0 auto;">
+                    <h2>Request Blood Units</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">Place a requisition for blood units. Admins will verify inventory and authorize the order.</p>
+
+                    <div id="hosp-request-alert" class="alert-box"></div>
+
+                    <form id="hosp-request-form" onsubmit="submitHospitalRequest(event)">
+                        <div class="form-group">
+                            <label for="req-bloodGroup">Required Blood Group</label>
+                            <select id="req-bloodGroup" class="form-control" required>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="req-units">Units Required</label>
+                            <input type="number" id="req-units" class="form-control" value="1" min="1" max="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="req-urgency">Urgency Level</label>
+                            <select id="req-urgency" class="form-control" required>
+                                <option value="LOW">Low (Routine)</option>
+                                <option value="MEDIUM">Medium (Urgent)</option>
+                                <option value="HIGH">High (Critical Emergency)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="req-remarks">Usage / Remarks</label>
+                            <textarea id="req-remarks" class="form-control" rows="3" placeholder="Specify surgery patient or accident emergency details..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Request</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Hospital Track Status -->
+            <section id="hosp-track" class="workspace-section d-none">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>Track Requests Status</h2>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Group</th>
+                                    <th>Units</th>
+                                    <th>Urgency</th>
+                                    <th>Remarks</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hosp-requests-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 ADMIN WORKSPACES
+                 ========================================================= -->
+
+            <!-- Admin Dashboard -->
+            <section id="admin-dash" class="workspace-section d-none">
+                <div class="cards-grid">
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Total Donors</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--primary);" id="admin-count-donors">0</h2>
+                    </div>
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Registered Hospitals</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--info);" id="admin-count-hospitals">0</h2>
+                    </div>
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Total Requests</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--success);" id="admin-count-requests">0</h2>
+                    </div>
+                    <div class="glass-card">
+                        <p style="color:var(--text-secondary); text-transform:uppercase; font-size:0.8rem;">Pending Requisitions</p>
+                        <h2 style="font-size:3rem; margin-top:10px; color:var(--warning);" id="admin-count-pending">0</h2>
+                    </div>
+                </div>
+
+                <div class="glass-panel mb-3" style="padding: 30px; margin-bottom: 30px;">
+                    <h2>Blood Stock Inventory Vault</h2>
+                    <p style="color:var(--text-secondary); margin-bottom: 20px;">Current blood units available across all types.</p>
+                    <div class="inventory-grid" id="admin-inventory-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>Visual Analysis Reports</h2>
+                    <div class="chart-container mt-3">
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Requests Resolve List -->
+            <section id="admin-requests" class="workspace-section d-none">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>Hospital Orders & Requests</h2>
+                    <p style="color:var(--text-secondary); margin-bottom:20px;">Review and authorize blood requisitions. Approving a request will automatically deduct units from the inventory.</p>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Req ID</th>
+                                    <th>Hospital</th>
+                                    <th>Group</th>
+                                    <th>Units</th>
+                                    <th>Urgency</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-requests-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Donations Verify List -->
+            <section id="admin-donations" class="workspace-section d-none">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>Verify Donations</h2>
+                    <p style="color:var(--text-secondary); margin-bottom:20px;">Verify clinic donation receipts. Completing a donation record will automatically add the units to stock.</p>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Donation ID</th>
+                                    <th>Donor</th>
+                                    <th>Units</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-donations-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Stock Direct adjustments -->
+            <section id="admin-stock" class="workspace-section d-none">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>Direct Inventory Adjustments</h2>
+                    <p style="color:var(--text-secondary); margin-bottom:20px;">Add or deduct blood units manually in case of direct collection audits.</p>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Blood Group</th>
+                                    <th>Stock Level</th>
+                                    <th>Quick Controls</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-stock-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin User Management list -->
+            <section id="admin-users" class="workspace-section d-none">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2>System Users</h2>
+                    <p style="color:var(--text-secondary); margin-bottom:20px;">Manage registered Donor and Hospital accounts.</p>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>City</th>
+                                    <th>Phone</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

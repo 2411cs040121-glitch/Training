@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩸 Smart Blood Bank - Connect Donors, Hospitals & Inventory</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Chart.js for reports in dashboard later -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header class="landing-header">
+        <div class="container nav-flex">
+            <a href="index.html" class="logo">🩸 Smart<span>Blood</span></a>
+            <div class="nav-links">
+                <a href="#about" class="btn btn-secondary">About</a>
+                <a href="#auth-section" class="btn btn-primary">Portal Access</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Connecting Hearts, <span>Saving Lives</span></h1>
+            <p class="hero-subtitle">A digital hub linking blood donors, hospitals, and blood banks seamlessly. Immediate requests, live tracking, and smart inventory management.</p>
+            <div class="hero-actions">
+                <a href="#auth-section" class="btn btn-primary btn-lg">Get Started</a>
+                <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+            </div>
+
+            <!-- Public Stats Dashboard -->
+            <div class="stats-grid mt-3">
+                <div class="glass-card stat-card">
+                    <div class="stat-val" id="stat-donors">1,240+</div>
+                    <div class="stat-lbl">Active Donors</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-val" id="stat-hospitals">45+</div>
+                    <div class="stat-lbl">Partner Hospitals</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-val" id="stat-requests">98%</div>
+                    <div class="stat-lbl">Request Match Rate</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features-grid">
+            <div class="glass-card">
+                <h3>🩸 For Blood Donors</h3>
+                <p class="mt-3" style="color: var(--text-secondary);">Register as a donor, list your blood group details, toggle availability status whenever you're ready, and keep track of your donation history log.</p>
+            </div>
+            <div class="glass-card">
+                <h3>🏥 For Partner Hospitals</h3>
+                <p class="mt-3" style="color: var(--text-secondary);">Search for real-time available donors by city or blood type, submit urgent unit requests, and monitor the live tracking status of pending approvals.</p>
+            </div>
+            <div class="glass-card">
+                <h3>⚙️ For System Admins</h3>
+                <p class="mt-3" style="color: var(--text-secondary);">Manage global blood inventory levels, coordinate requests, approve donor registrations, verify clinic donations, and view visual audit reports.</p>
+            </div>
+        </section>
+
+        <!-- Auth Section -->
+        <section id="auth-section" style="padding: 60px 0;">
+            <div class="glass-panel auth-panel">
+                <div class="tabs">
+                    <div class="tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</div>
+                    <div class="tab" id="tab-register" onclick="switchAuthTab('register')">Register</div>
+                </div>
+
+                <div id="alert-box" class="alert-box"></div>
+
+                <!-- Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" class="form-control" placeholder="name@hospital.com or donor@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+                    <p class="text-center mt-3" style="font-size: 0.85rem; color: var(--text-secondary);">
+                        For testing administrator: Use <strong>admin@bloodbank.com</strong> / <strong>admin123</strong>
+                    </p>
+                </form>
+
+                <!-- Registration Form -->
+                <form id="register-form" class="d-none" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="reg-role">I want to register as a</label>
+                        <select id="reg-role" class="form-control" onchange="toggleRegRoleFields()" required>
+                            <option value="DONOR">Blood Donor</option>
+                            <option value="HOSPITAL">Hospital</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-name">Full Name / Hospital Name</label>
+                        <input type="text" id="reg-name" class="form-control" placeholder="e.g. John Doe or City Central Hospital" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" class="form-control" placeholder="email@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" class="form-control" placeholder="Minimum 6 characters" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-phone">Phone Number</label>
+                        <input type="tel" id="reg-phone" class="form-control" placeholder="10-digit number" pattern="[0-9]{10}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-location">City / Location</label>
+                        <input type="text" id="reg-location" class="form-control" placeholder="e.g. New York, London, Delhi" required>
+                    </div>
+
+                    <!-- Donor Specific Fields -->
+                    <div id="donor-fields">
+                        <div class="form-group">
+                            <label for="reg-blood">Blood Group</label>
+                            <select id="reg-blood" class="form-control">
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-age">Age</label>
+                            <input type="number" id="reg-age" class="form-control" placeholder="Must be 18+" min="18" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-gender">Gender</label>
+                            <select id="reg-gender" class="form-control">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Hospital Specific Fields -->
+                    <div id="hospital-fields" class="d-none">
+                        <div class="form-group">
+                            <label for="reg-license">Medical License / Code</label>
+                            <input type="text" id="reg-license" class="form-control" placeholder="e.g. HOSP-99210-NY">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Register</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 40px 0; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+        <p>&copy; 2026 Smart Blood Bank Management System. Built with Spring Boot & Vanilla CSS.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script>
+        // Redirect if already logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            if (API.getToken() && localStorage.getItem('blood_bank_user')) {
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        function showAlert(msg, type = 'error') {
+            const box = document.getElementById('alert-box');
+            box.innerText = msg;
+            box.className = `alert-box alert-${type}`;
+            box.style.display = 'block';
+        }
+
+        function hideAlert() {
+            document.getElementById('alert-box').style.display = 'none';
+        }
+
+        function switchAuthTab(tab) {
+            hideAlert();
+            if (tab === 'login') {
+                document.getElementById('tab-login').classList.add('active');
+                document.getElementById('tab-register').classList.remove('active');
+                document.getElementById('login-form').classList.remove('d-none');
+                document.getElementById('register-form').classList.add('d-none');
+            } else {
+                document.getElementById('tab-login').classList.remove('active');
+                document.getElementById('tab-register').classList.add('active');
+                document.getElementById('login-form').classList.add('d-none');
+                document.getElementById('register-form').classList.remove('d-none');
+            }
+        }
+
+        function toggleRegRoleFields() {
+            const role = document.getElementById('reg-role').value;
+            const donorFields = document.getElementById('donor-fields');
+            const hospFields = document.getElementById('hospital-fields');
+            
+            const ageInput = document.getElementById('reg-age');
+            const licenseInput = document.getElementById('reg-license');
+
+            if (role === 'DONOR') {
+                donorFields.classList.remove('d-none');
+                hospFields.classList.add('d-none');
+                ageInput.required = true;
+                licenseInput.required = false;
+            } else {
+                donorFields.classList.add('d-none');
+                hospFields.classList.remove('d-none');
+                ageInput.required = false;
+                licenseInput.required = true;
+            }
+        }
+
+        // Initialize validators
+        toggleRegRoleFields();
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            hideAlert();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await API.login(email, password);
+                localStorage.setItem('blood_bank_token', res.token);
+                localStorage.setItem('blood_bank_user', JSON.stringify(res));
+                showAlert('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } catch (err) {
+                showAlert(err.message);
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            hideAlert();
+            
+            const role = document.getElementById('reg-role').value;
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const phone = document.getElementById('reg-phone').value;
+            const location = document.getElementById('reg-location').value;
+
+            const userData = { role, name, email, password, phone, location };
+
+            if (role === 'DONOR') {
+                userData.bloodGroup = document.getElementById('reg-blood').value;
+                userData.age = parseInt(document.getElementById('reg-age').value);
+                userData.gender = document.getElementById('reg-gender').value;
+            } else {
+                userData.licenseNumber = document.getElementById('reg-license').value;
+            }
+
+            try {
+                await API.register(userData);
+                showAlert('Registration successful! Please sign in.', 'success');
+                // Automatically switch to login tab
+                setTimeout(() => {
+                    switchAuthTab('login');
+                    document.getElementById('login-email').value = email;
+                }, 1500);
+            } catch (err) {
+                showAlert(err.message);
+            }
+        }
+    </script>
+</body>
+</html>

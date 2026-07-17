@@ -1,0 +1,12 @@
+{
+  "name": "blood-bank-system",
+  "version": "1.0.0",
+  "description": "Online Blood Bank Management System",
+  "main": "index.js",
+  "scripts": {
+    "dev": "powershell -ExecutionPolicy Bypass -File .\\build_and_run.ps1",
+    "start": "npm run dev"
+  },
+  "author": "",
+  "license": "ISC"
+}

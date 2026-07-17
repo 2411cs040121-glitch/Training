@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Blood Donor System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: crimson;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 320px;
+            margin: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, select {
+            width: 95%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: crimson;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: darkred;
+        }
+
+        #results {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .donor-card {
+            background: #fafafa;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 5px solid crimson;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+            background: #222;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🩸 Smart Blood Donor & Emergency System</h1>
+</header>
+
+<div class="container">
+
+    <!-- Donor Registration -->
+    <div class="card">
+        <h2>Register as Donor</h2>
+
+        <input type="text" id="name" placeholder="Full Name">
+
+        <select id="bloodGroup">
+            <option value="">Select Blood Group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+        </select>
+
+        <input type="text" id="location" placeholder="City">
+
+        <!-- ✅ Updated Phone Field -->
+        <input type="tel" id="phone" placeholder="Phone Number"
+               pattern="[0-9]{10}"
+               maxlength="10"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+
+        <button onclick="registerDonor()">Register Donor</button>
+    </div>
+
+    <!-- Emergency Search -->
+    <div class="card">
+        <h2>Emergency Blood Request</h2>
+
+        <select id="reqBloodGroup">
+            <option value="">Required Blood Group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+        </select>
+
+        <input type="text" id="reqLocation" placeholder="City">
+
+        <button onclick="searchDonor()">Search Donor</button>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+        <h2>Available Donors</h2>
+        <div id="results"></div>
+    </div>
+
+</div>
+
+<footer>
+    Smart Blood Donor System | AD Mini Project
+</footer>
+
+<script>
+
+let donors = JSON.parse(localStorage.getItem("donors")) || [];
+
+// Register Donor
+function registerDonor() {
+
+    let name = document.getElementById("name").value.trim();
+    let bloodGroup = document.getElementById("bloodGroup").value;
+    let location = document.getElementById("location").value.trim().toLowerCase();
+    let phone = document.getElementById("phone").value.trim();
+
+    if(name === "" || bloodGroup === "" || location === "" || phone === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    // ✅ Phone Validation (Exactly 10 digits)
+    if(!/^[0-9]{10}$/.test(phone)){
+        alert("Phone number must be exactly 10 digits");
+        return;
+    }
+
+    let donor = {
+        name: name,
+        bloodGroup: bloodGroup,
+        location: location,
+        phone: phone,
+        date: new Date().toLocaleString()
+    };
+
+    donors.push(donor);
+    localStorage.setItem("donors", JSON.stringify(donors));
+
+    alert("Donor Registered Successfully!");
+
+    document.getElementById("name").value = "";
+    document.getElementById("bloodGroup").value = "";
+    document.getElementById("location").value = "";
+    document.getElementById("phone").value = "";
+}
+
+// Search Donor
+function searchDonor() {
+
+    let reqBloodGroup = document.getElementById("reqBloodGroup").value;
+    let reqLocation = document.getElementById("reqLocation").value.trim().toLowerCase();
+
+    let resultDiv = document.getElementById("results");
+    resultDiv.innerHTML = "";
+
+    if(reqBloodGroup === "" || reqLocation === ""){
+        alert("Enter required details");
+        return;
+    }
+
+    let matched = donors.filter(d =>
+        d.bloodGroup === reqBloodGroup &&
+        d.location === reqLocation
+    );
+
+    if(matched.length === 0){
+        resultDiv.innerHTML = "<p>No donors found.</p>";
+    } else {
+        matched.forEach(d => {
+            resultDiv.innerHTML += `
+                <div class="donor-card">
+                    <strong>Name:</strong> ${d.name} <br>
+                    <strong>Blood Group:</strong> ${d.bloodGroup} <br>
+                    <strong>Phone:</strong> ${d.phone} <br>
+                    <small>Registered: ${d.date}</small>
+                </div>
+            `;
+        });
+    }
+}
+
+</script>
+
+</body>
+</html>
